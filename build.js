@@ -1,0 +1,10 @@
+const fs=require('fs'),B=require('./core'),P=require('./pantry-data');
+const D=JSON.parse(fs.readFileSync('knowledge-base.json'));
+const names={gin:'Gin',campari:'Bitter Campari',vermouth:'Sweet Red Vermouth',tequila:'Tequila',triple:'Triple Sec',lime:'Fresh Lime Juice',syrup:'Simple Syrup',soda:'Soda Water',whiteRum:'White Rum',cola:'Cola',bourbon:'Bourbon Whiskey',cognac:'Cognac',lemon:'Fresh Lemon Juice',vodka:'Vodka',vodkaCitron:'Vodka Citron',cranberry:'Cranberry Juice',dryVermouth:'Dry Vermouth',oolong:'Oolong Tea',lycheeSyrup:'Lychee Syrup',raspberry:'Raspberry Liqueur',pineapple:'Fresh Pineapple Juice',amaretto:'Amaretto',scotch:'Scotch Whisky',drambuie:'Drambuie',cacao:'Crème de Cacao (Brown)',cream:'Fresh Cream'};
+D.training=Object.entries(B.recipes).map(([k,r])=>({k,name:r.en,source:r.source,ingredients:Object.entries(r.target).map(([id,v])=>({ingredient:names[id]||B.ingredients[id].en,amount_text:String(v),unit:'ml'})),techniques:[r.method],detail_status:'original_simulation_exercise_not_official_compendium'}));
+P.registerCommunity([...D.training,...D.community]);
+D.stats={training:D.training.length,community:D.community.length,community_unique_names:new Set(D.community.map(x=>x.name.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,''))).size,ranking_source_links:D.rank_sources.length,ingredient_registry:Object.keys(P.registry).length};
+fs.writeFileSync('knowledge-base.json',JSON.stringify(D,null,2)+'\n');
+const catalog='window.MasterCatalog='+JSON.stringify(D).replace(/</g,'\\u003c')+';\n';fs.writeFileSync('catalog.js',catalog);
+let h=fs.readFileSync('page.html','utf8');for(const name of ['core','catalog','pantry-data','app'])h=h.replace('/*__'+name.toUpperCase().replace('-','_')+'__*/',()=>fs.readFileSync(name+'.js','utf8'));
+fs.writeFileSync('index.html',h);
